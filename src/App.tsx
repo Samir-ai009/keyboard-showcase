@@ -32,7 +32,7 @@ const FINISH_LIST: { id: Finish; name: string; note: string }[] = [
 ];
 
 const SPECS: [string, string][] = [
-  ["Layout", "75% · 82 keys"],
+  ["Layout", "60% compact · 60 keys"],
   ["Case", "CNC 6063 aluminium, 1.8 kg"],
   ["Mount", "Gasket, 24 poron"],
   ["Plate", "FR4 / aluminium / POM"],
@@ -92,6 +92,7 @@ export default function App() {
       if (e.repeat || e.ctrlKey || e.metaKey) return;
       const legend = e.key === " " ? "SPACE" : e.key.length === 1 ? e.key.toUpperCase() : (KEY_MAP[e.key] ?? "");
       if (!legend) return;
+      if (e.key === " ") e.preventDefault();
       triggerKey(legend, true);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -258,7 +259,7 @@ export default function App() {
               {i === 0 && (
                 <>
                   <p className="lede">
-                    Eighty-two keys on a gasket-mounted aluminium slab, tuned by three layers of foam
+                    Sixty keys on a gasket-mounted aluminium slab, tuned by three layers of foam
                     until it stops sounding like a keyboard and starts sounding like a decision.
                   </p>
                   <span className="mono type-hint">TYPE ON YOUR KEYBOARD OR CLICK A KEY — LIVE SOUND</span>
