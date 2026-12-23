@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# NEON 75 — Interactive 3D Keyboard Showcase
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Scroll-driven 3D product showcase for a fictional gasket-mount keyboard, built with Vite, React 19, TypeScript, Three.js and React Three Fiber.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Fixed full-viewport WebGL canvas with six scroll chapters and alternating model/text layout
+- Procedural 3D keyboard model (custom tapered keycaps, instanced switches, poron gaskets, brass weight, soft shadows)
+- Interactive key presses via physical keyboard or mouse with real Topre Purple Hybrid sound recordings (MIT, Mechvibes)
+- Live finish switcher: Graphite, Titanium, Stealth
+- Self-hosted fonts and local audio — no external asset CDNs
 
-## React Compiler
+## Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # tsc -b && vite build -> dist/
+npm run preview  # preview production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Sound credits
+
+Real Topre Purple Hybrid recordings by Mechvibes (MIT License), sliced via OpenThock. See `public/sounds/CREDITS.txt`.
