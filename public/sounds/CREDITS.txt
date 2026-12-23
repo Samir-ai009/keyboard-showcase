@@ -1,0 +1,4 @@
+Real Topre Purple Hybrid switch recordings (MIT License).
+Source: Mechvibes (https://github.com/hainguyents13/mechvibes) — soundpacks/keyboard/topre-purple-hybrid-pbt
+Sliced per-key via OpenThock (https://github.com/jchicano/openthock) — recorded-packs/Topre Purple Hybrid (Real)
+key-1..6.wav: 6 key-down takes. space.wav: Space key-down take from original sound.ogg.
