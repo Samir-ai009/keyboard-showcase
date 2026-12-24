@@ -26,9 +26,9 @@ const CHAPTERS = [
 ];
 
 const FINISH_LIST: { id: Finish; name: string; note: string }[] = [
-  { id: "graphite", name: "Graphite", note: "Anodised 6063, matte" },
-  { id: "titanium", name: "Titanium", note: "Bead-blasted, raw metal" },
-  { id: "stealth", name: "Stealth", note: "Ceramic coat, zero glare" },
+  { id: "carbon", name: "Carbon", note: "Anodised 6063, matte" },
+  { id: "frost", name: "Frost", note: "Bead-blasted silver, cool sheen" },
+  { id: "onyx", name: "Onyx", note: "Ceramic coat, zero glare" },
 ];
 
 const SPECS: [string, string][] = [
@@ -53,7 +53,7 @@ const COMPARE: [string, string, string, string][] = [
 
 export default function App() {
   const [chapter, setChapter] = useState(0);
-  const [finish, setFinish] = useState<Finish>("graphite");
+  const [finish, setFinish] = useState<Finish>("carbon");
   const [paused, setPaused] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [sent, setSent] = useState(false);
@@ -410,7 +410,7 @@ export default function App() {
             </label>
             <label>
               <span className="mono">FINISH</span>
-              <select name="finish" defaultValue="graphite">
+              <select name="finish" defaultValue="carbon">
                 {FINISH_LIST.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}

@@ -4,7 +4,7 @@ import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-thr
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import * as THREE from "three";
 
-export type Finish = "graphite" | "titanium" | "stealth";
+export type Finish = "carbon" | "frost" | "onyx";
 
 export type ChapterState = {
   /** 0..1 across the whole scroll track */
@@ -53,9 +53,9 @@ const FINISHES: Record<
   Finish,
   { case: number; plate: number; cap: number; capTop: number; rough: number; metal: number }
 > = {
-  graphite: { case: 0x23262b, plate: 0x1b1e23, cap: 0x1e2126, capTop: 0x363a41, rough: 0.32, metal: 0.72 },
-  titanium: { case: 0x9a9da4, plate: 0x5c6066, cap: 0xb9bdc4, capTop: 0xe4e6ea, rough: 0.28, metal: 0.85 },
-  stealth: { case: 0x0d0e11, plate: 0x121519, cap: 0x0b0c0e, capTop: 0x1a1d22, rough: 0.24, metal: 0.55 },
+  carbon: { case: 0x23262b, plate: 0x1b1e23, cap: 0x1e2126, capTop: 0x363a41, rough: 0.32, metal: 0.72 },
+  frost: { case: 0x9a9da4, plate: 0x5c6066, cap: 0xb9bdc4, capTop: 0xe4e6ea, rough: 0.28, metal: 0.85 },
+  onyx: { case: 0x0d0e11, plate: 0x121519, cap: 0x0b0c0e, capTop: 0x1a1d22, rough: 0.24, metal: 0.55 },
 };
 
 type Key = { x: number; y: number; w: number; legend: string; mod: boolean; space?: boolean };
@@ -191,7 +191,7 @@ function KeyboardModel({
   onKeyPress: (legend: string) => void;
 }) {
   const keys = useMemo(buildLayout, []);
-  const atlas = useLegendAtlas(keys, finish === "titanium");
+  const atlas = useLegendAtlas(keys, finish === "frost");
   const group = useRef<THREE.Group>(null);
   const caps = useRef<THREE.Group>(null);
   const gasket = useRef<THREE.Group>(null);

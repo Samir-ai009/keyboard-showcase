@@ -7,7 +7,7 @@ Scroll-driven 3D product showcase for a fictional gasket-mount keyboard, built w
 - Fixed full-viewport WebGL canvas with six scroll chapters and alternating model/text layout
 - Procedural 3D keyboard model (custom tapered keycaps, instanced switches, poron gaskets, brass weight, soft shadows)
 - Interactive key presses via physical keyboard or mouse with real Topre Purple Hybrid sound recordings (MIT, Mechvibes)
-- Live finish switcher: Graphite, Titanium, Stealth
+- Live finish switcher: Carbon, Frost, Onyx
 - Self-hosted fonts and local audio — no external asset CDNs
 
 ## Commands
