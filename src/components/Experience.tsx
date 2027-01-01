@@ -37,6 +37,60 @@ const RIGS: Rig[] = [
   { pos: [0, 7.2, 17.8], look: [0, 1.4, 0], rotY: -0.16, rotX: 0.0, lift: 0.04, plateLift: 0, shiftX: -5.7, scale: 0.63 },
 ];
 
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+function isStackedViewport(width: number, height: number) {
+  const aspect = width / Math.max(height, 1);
+  return aspect <= 1 || (width <= 860 && height >= 560);
+}
+
+function getCameraPlan(s: ChapterState, width: number, height: number, fovDeg: number) {
+  const a = RIGS[s.index];
+  const b = RIGS[Math.min(s.index + 1, RIGS.length - 1)];
+  const t = THREE.MathUtils.smoothstep(s.local, 0.62, 0.98);
+  const aspect = width / Math.max(height, 1);
+  const stacked = isStackedViewport(width, height);
+  const lx = THREE.MathUtils.lerp(a.look[0], b.look[0], t);
+  const ly = THREE.MathUtils.lerp(a.look[1], b.look[1], t);
+  const lz = THREE.MathUtils.lerp(a.look[2], b.look[2], t);
+  const fit = stacked ? 1.3 : THREE.MathUtils.clamp(1.8 / Math.max(aspect, 0.42), 1.12, 3.6);
+  const cx = lx + (THREE.MathUtils.lerp(a.pos[0], b.pos[0], t) - lx) * fit;
+  const cy = ly + (THREE.MathUtils.lerp(a.pos[1], b.pos[1], t) - ly) * fit;
+  const cz = lz + (THREE.MathUtils.lerp(a.pos[2], b.pos[2], t) - lz) * fit;
+
+  const D = Math.hypot(cx - lx, cy - ly, cz - lz);
+  const halfH = D * Math.tan(THREE.MathUtils.degToRad(fovDeg / 2));
+  const halfW = halfH * aspect;
+
+  if (!stacked) {
+    return { stacked, px: cx, py: cy, pz: cz, lx, ly, lz, D, halfW };
+  }
+
+  const short = height < 680;
+  const textTopPx = height * (short ? 0.4 : 0.45);
+  const zoneTop = short ? 56 : 78;
+  const zoneBottom = Math.max(zoneTop + 90, textTopPx - (short ? 14 : 20));
+  const centerY = (zoneTop + zoneBottom) / 2;
+  const ndcY = 1 - (2 * centerY) / height;
+
+  const fwd = new THREE.Vector3(lx - cx, ly - cy, lz - cz).normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, WORLD_UP).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+  const look = up.multiplyScalar(-ndcY * halfH);
+
+  return {
+    stacked,
+    px: look.x - fwd.x * D,
+    py: look.y - fwd.y * D,
+    pz: look.z - fwd.z * D,
+    lx: look.x,
+    ly: look.y,
+    lz: look.z,
+    D,
+    halfW,
+  };
+}
+
 const GASKET_BARS: [number, number, number, number][] = (() => {
   const bars: [number, number, number, number][] = [];
   for (let i = 0; i < 10; i++) {
@@ -255,12 +309,35 @@ function KeyboardModel({
     camera.getWorldDirection(camDir);
     rightVec.crossVectors(camDir, upVec).normalize();
     const aspect = size.width / Math.max(size.height, 1);
-    const narrow = THREE.MathUtils.clamp((1.35 - aspect) / 0.8, 0, 1);
-    const shiftX = THREE.MathUtils.lerp(a.shiftX, b.shiftX, t) * (1 - narrow * 0.85);
-    const targetScale = THREE.MathUtils.lerp(a.scale, b.scale, t) * (1 - narrow * 0.22);
-    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, rightVec.x * shiftX, 8, dt);
-    group.current.position.z = THREE.MathUtils.damp(group.current.position.z, rightVec.z * shiftX, 8, dt);
-    group.current.position.y = THREE.MathUtils.damp(group.current.position.y, swing * 0.65, 8, dt);
+    const stacked = isStackedViewport(size.width, size.height);
+    const fov = (camera as THREE.PerspectiveCamera).fov || 40;
+    const plan = getCameraPlan(s, size.width, size.height, fov);
+
+    let targetScale: number;
+    if (stacked) {
+      const short = size.height < 680;
+      const textTopPx = size.height * (short ? 0.4 : 0.45);
+      const zoneTop = short ? 56 : 78;
+      const zoneBottom = Math.max(zoneTop + 90, textTopPx - (short ? 14 : 20));
+      const zoneH = zoneBottom - zoneTop;
+      const widthFrac = short ? 0.84 : size.width >= 600 ? 0.84 : 0.88;
+      const targetW = Math.min(size.width * widthFrac, zoneH * (short ? 2.4 : 2.75));
+      const baseRot = THREE.MathUtils.lerp(a.rotY, b.rotY, t) + swing * dir * 1.45;
+      const projW = 17.8 * Math.abs(Math.cos(baseRot)) + 6.3 * Math.abs(Math.sin(baseRot));
+      targetScale = THREE.MathUtils.clamp(((targetW / size.width) * (2 * plan.halfW)) / projW, 0.15, 1.3);
+      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, 0, 8, dt);
+      group.current.position.z = THREE.MathUtils.damp(group.current.position.z, 0, 8, dt);
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, swing * 0.2, 8, dt);
+    } else {
+      const frac = aspect < 1.45 ? 0.475 : 0.47;
+      const rawShift = THREE.MathUtils.lerp(a.shiftX, b.shiftX, t);
+      const sign = (rawShift || 1) >= 0 ? 1 : -1;
+      const shiftX = sign * plan.halfW * frac;
+      targetScale = THREE.MathUtils.lerp(a.scale, b.scale, t) * (size.height < 560 ? 0.92 : aspect < 1.45 ? 0.92 : 1);
+      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, rightVec.x * shiftX, 8, dt);
+      group.current.position.z = THREE.MathUtils.damp(group.current.position.z, rightVec.z * shiftX, 8, dt);
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, swing * 0.65, 8, dt);
+    }
     const sc = THREE.MathUtils.damp(group.current.scale.x, targetScale, 8, dt);
     group.current.scale.setScalar(sc);
 
@@ -424,23 +501,14 @@ function CameraRig({ state }: { state: RefObject<ChapterState> }) {
   useFrame((_, dt) => {
     const s = state.current;
     if (!s) return;
-    const a = RIGS[s.index];
-    const b = RIGS[Math.min(s.index + 1, RIGS.length - 1)];
-    const t = THREE.MathUtils.smoothstep(s.local, 0.62, 0.98);
-    const lx = THREE.MathUtils.lerp(a.look[0], b.look[0], t);
-    const ly = THREE.MathUtils.lerp(a.look[1], b.look[1], t);
-    const lz = THREE.MathUtils.lerp(a.look[2], b.look[2], t);
-    const aspect = size.width / Math.max(size.height, 1);
-    const fit = THREE.MathUtils.clamp(1.8 / Math.max(aspect, 0.42), 1.12, 3.6);
-    const px = lx + (THREE.MathUtils.lerp(a.pos[0], b.pos[0], t) - lx) * fit;
-    const py = ly + (THREE.MathUtils.lerp(a.pos[1], b.pos[1], t) - ly) * fit;
-    const pz = lz + (THREE.MathUtils.lerp(a.pos[2], b.pos[2], t) - lz) * fit;
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, px, 4.5, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, py, 4.5, dt);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, pz, 4.5, dt);
-    look.current.x = THREE.MathUtils.damp(look.current.x, lx, 4.5, dt);
-    look.current.y = THREE.MathUtils.damp(look.current.y, ly, 4.5, dt);
-    look.current.z = THREE.MathUtils.damp(look.current.z, lz, 4.5, dt);
+    const fov = (camera as THREE.PerspectiveCamera).fov || 40;
+    const plan = getCameraPlan(s, size.width, size.height, fov);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, plan.px, 4.5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, plan.py, 4.5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, plan.pz, 4.5, dt);
+    look.current.x = THREE.MathUtils.damp(look.current.x, plan.lx, 4.5, dt);
+    look.current.y = THREE.MathUtils.damp(look.current.y, plan.ly, 4.5, dt);
+    look.current.z = THREE.MathUtils.damp(look.current.z, plan.lz, 4.5, dt);
     camera.lookAt(look.current);
   });
   return null;

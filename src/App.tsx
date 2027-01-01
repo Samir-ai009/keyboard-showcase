@@ -225,7 +225,7 @@ export default function App() {
           </div>
           <div className="live">
             <span className="live-dot" />
-            <span className="mono">LIVE MATERIAL</span>
+            <span className="mono live-label">LIVE MATERIAL</span>
             <span className="mono dim">{finish.toUpperCase()} / {String(FINISH_LIST.findIndex((f) => f.id === finish) + 1).padStart(2, "0")}</span>
           </div>
         </div>
@@ -262,7 +262,10 @@ export default function App() {
                     Sixty keys on a gasket-mounted aluminium slab, tuned by three layers of foam
                     until it stops sounding like a keyboard and starts sounding like a decision.
                   </p>
-                  <span className="mono type-hint">TYPE ON YOUR KEYBOARD OR CLICK A KEY — LIVE SOUND</span>
+                  <span className="mono type-hint">
+                    <span className="hint-desktop">TYPE ON YOUR KEYBOARD OR CLICK A KEY — LIVE SOUND</span>
+                    <span className="hint-touch">TAP A KEY — LIVE SOUND</span>
+                  </span>
                 </>
               )}
               {i === 1 && (
@@ -352,26 +355,29 @@ export default function App() {
       <section className="block">
         <span className="mono kicker">03 / AGAINST THE ALTERNATIVE</span>
         <h3 className="block-title">Three ways to build the same thing.</h3>
-        <table className="compare">
-          <thead>
-            <tr>
-              <th className="mono">&nbsp;</th>
-              <th className="mono">NEON 75</th>
-              <th className="mono">TRAY MOUNT</th>
-              <th className="mono">TOP MOUNT</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARE.map((row) => (
-              <tr key={row[0]}>
-                <th className="mono">{row[0]}</th>
-                <td className="win">{row[1]}</td>
-                <td>{row[2]}</td>
-                <td>{row[3]}</td>
+        <span className="mono swipe-hint" aria-hidden="true">SWIPE TABLE →</span>
+        <div className="compare-scroll">
+          <table className="compare">
+            <thead>
+              <tr>
+                <th className="mono">&nbsp;</th>
+                <th className="mono">NEON 75</th>
+                <th className="mono">TRAY MOUNT</th>
+                <th className="mono">TOP MOUNT</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {COMPARE.map((row) => (
+                <tr key={row[0]}>
+                  <th className="mono">{row[0]}</th>
+                  <td className="win">{row[1]}</td>
+                  <td>{row[2]}</td>
+                  <td>{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="block">
